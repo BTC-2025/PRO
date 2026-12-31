@@ -1,0 +1,1 @@
+{"name":"then-and-now","version":"1.0.0","private":true,"type":"module","scripts":{"build":"esbuild main.js --bundle --minify --outfile=dist/app.js","dev":"esbuild main.js --bundle --outfile=dist/app.js --servedir=dist --serve=8000"},"dependencies":{"three":"0.188.0"},"devDependencies":{"esbuild":"0.28.2"}}
