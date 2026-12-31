@@ -14,9 +14,9 @@ export function software(stage){
  let g=m.geometry,attr=g.attributes.position,idx=g.index?.array,points=[]
  for(let i=0;i<attr.count;i++)points.push(new T.Vector3().fromBufferAttribute(attr,i).applyMatrix4(m.matrixWorld))
  const mat=m.material
- if(mat.map?.image.width===512){
- let [a,b,d]=[16,17,18].map(i=>points[i])
- list.push({img:mat.map.image,a,b,d,z:20});return}
+ if(mat.userData?.isBookPage&&mat.map?.image){
+ let [a,b,d]=[16,17,18].map(i=>points[i]),im=mat.map.image
+ list.push({img:im,w:im.width,h:im.height,a,b,d,z:20});return}
  for(let i=0;i<(idx?.length||points.length);i+=3){
  const a=points[idx?idx[i]:i],b=points[idx?idx[i+1]:i+1],d=points[idx?idx[i+2]:i+2]
  const normal=b.clone().sub(a).cross(d.clone().sub(a)).normalize()
@@ -28,9 +28,9 @@ export function software(stage){
  })
  list.sort((a,b)=>a.z-b.z)
  c.lineWidth=.7;c.lineJoin='round'
- for(let {a,b,d,color,opacity,img} of list){
+ for(let {a,b,d,color,opacity,img,w:iw,h:ih} of list){
  const x=w/2+a.x*scale,y=h/2-a.y*scale
- if(img){c.save();c.setTransform((b.x-a.x)*scale/512,(a.y-b.y)*scale/512,(d.x-a.x)*scale/600,(a.y-d.y)*scale/600,x,y);c.drawImage(img,0,0);c.restore();continue}
+ if(img){c.save();c.setTransform((b.x-a.x)*scale/iw,(a.y-b.y)*scale/iw,(d.x-a.x)*scale/ih,(a.y-d.y)*scale/ih,x,y);c.drawImage(img,0,0);c.restore();continue}
  c.globalAlpha=opacity;c.fillStyle=c.strokeStyle=color;c.beginPath();c.moveTo(x,y);c.lineTo(w/2+b.x*scale,h/2-b.y*scale);c.lineTo(w/2+d.x*scale,h/2-d.y*scale);c.closePath();c.fill();c.stroke()
  }
  c.globalAlpha=1

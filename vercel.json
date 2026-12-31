@@ -3,3 +3,4 @@
   "buildCommand": "npm --prefix ThenAndNow run build",
   "outputDirectory": "ThenAndNow/dist"
 }
+
