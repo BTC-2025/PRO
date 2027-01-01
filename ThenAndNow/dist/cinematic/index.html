@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#190812">
+<meta name="description" content="An interactive cinematic 3D romantic storytelling experience.">
+<title>Then &amp; Now</title>
+<style>
+    @font-face {
+        font-family: C;
+        src: url(../cormorant-garamond-latin-500-normal.woff2);
+        font-display: swap
+    }
+
+    @font-face {
+        font-family: C;
+        font-style: italic;
+        src: url(../cormorant-garamond-latin-500-italic.woff2);
+        font-display: swap
+    }
+
+    @font-face {
+        font-family: M;
+        src: url(../manrope-latin-500-normal.woff2);
+        font-display: swap
+    }
+
+    * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent
+    }
+
+    html,
+    body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: radial-gradient(circle at 50% 35%, #301020, #160710 72%, #0d040a);
+        color: #fff6eb;
+        font: 15px/1.45 M, sans-serif;
+        display: grid;
+        place-items: center
+    }
+
+    #ambient {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 0
+    }
+
+    #stage {
+        width: min(100vw, 56.25dvh);
+        aspect-ratio: 9/16;
+        max-height: 100dvh;
+        position: relative;
+        overflow: hidden;
+        perspective: 1200px;
+        background: #240b18;
+        box-shadow: 0 28px 90px rgba(0, 0, 0, .78), 0 0 0 1px rgba(235, 198, 140, .14);
+        z-index: 1
+    }
+
+    @media(max-aspect-ratio:9/16) {
+        #stage {
+            width: 100vw;
+            height: 100dvh;
+            aspect-ratio: auto;
+            box-shadow: none
+        }
+    }
+
+    video,
+    #ending,
+    #intro,
+    #note {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%
+    }
+
+    video,
+    #end-img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        will-change: transform, opacity
+    }
+
+    #intro {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 32px;
+        background: radial-gradient(ellipse at 65% 22%, rgba(138, 52, 74, .48), rgba(36, 10, 22, .92) 62%, #14050d);
+        z-index: 6
+    }
+
+    .eyebrow {
+        font: 500 10px M, sans-serif;
+        letter-spacing: .34em;
+        text-transform: uppercase;
+        color: #e4c08b;
+        display: flex;
+        align-items: center;
+        gap: 12px
+    }
+
+    .eyebrow:before,
+    .eyebrow:after {
+        content: '';
+        width: 28px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, #d8ae72)
+    }
+
+    .eyebrow:after {
+        transform: rotate(180deg)
+    }
+
+    h1 {
+        font: italic 500 clamp(42px, 8dvh, 78px)/1 C, serif;
+        margin: 18px 0 14px;
+        letter-spacing: -.02em;
+        color: #fff7eb;
+        text-shadow: 0 4px 28px rgba(0, 0, 0, .55)
+    }
+
+    .prelude {
+        font: 400 clamp(16px, 2.2dvh, 20px)/1.5 C, serif;
+        max-width: 290px;
+        color: #ead8c7;
+        margin: 0 0 34px
+    }
+
+    button {
+        font: inherit;
+        cursor: pointer;
+        color: inherit;
+        background: none;
+        border: 0;
+        touch-action: manipulation;
+        user-select: none
+    }
+
+    button:focus-visible {
+        outline: 2px solid #e7c68f;
+        outline-offset: 3px
+    }
+
+    #start {
+        padding: 14px 30px;
+        border-radius: 40px;
+        border: 1px solid rgba(235, 198, 140, .55);
+        background: rgba(42, 14, 27, .62);
+        backdrop-filter: blur(8px);
+        font: 500 11px M, sans-serif;
+        letter-spacing: .24em;
+        text-transform: uppercase;
+        color: #fff3df;
+        transition: transform .25s, background .25s, border-color .25s
+    }
+
+    #start:hover {
+        transform: translateY(-2px);
+        background: rgba(76, 22, 44, .75);
+        border-color: #efd09c
+    }
+
+    #hud {
+        position: absolute;
+        top: max(16px, env(safe-area-inset-top));
+        right: 14px;
+        display: flex;
+        gap: 8px;
+        z-index: 5
+    }
+
+    .pill {
+        background: rgba(22, 7, 14, .62);
+        border: 1px solid rgba(235, 198, 140, .35);
+        border-radius: 30px;
+        padding: 7px 13px;
+        font: 500 10px M, sans-serif;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+        color: #f5e4cf;
+        backdrop-filter: blur(8px)
+    }
+
+    #ending {
+        z-index: 4;
+        overflow: hidden
+    }
+
+    #seal {
+        position: absolute;
+        left: 50%;
+        top: 49%;
+        transform: translate(-50%, -50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        z-index: 5
+    }
+
+    .wax {
+        width: 62px;
+        height: 62px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(circle at 35% 30%, #b13a4b, #681427 72%, #420a17);
+        border: 2px solid rgba(230, 185, 132, .85);
+        box-shadow: 0 8px 26px rgba(18, 3, 9, .65), 0 0 0 6px rgba(230, 185, 132, .14);
+        font: italic 26px C, serif;
+        color: #ffe6bf;
+        animation: pulse 2.2s ease-in-out infinite
+    }
+
+    .tap-chip {
+        background: rgba(28, 9, 18, .84);
+        border: 1px solid rgba(230, 185, 132, .4);
+        padding: 8px 16px;
+        border-radius: 30px;
+        font: 500 10px M, sans-serif;
+        letter-spacing: .18em;
+        text-transform: uppercase;
+        color: #fff4e2;
+        white-space: nowrap;
+        backdrop-filter: blur(6px)
+    }
+
+    @keyframes pulse {
+
+        0%,
+        100% {
+            transform: scale(1)
+        }
+
+        50% {
+            transform: scale(1.07)
+        }
+    }
+
+    #note {
+        z-index: 7;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(22, 6, 14, .64);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        perspective: 1100px
+    }
+
+    #letter {
+        width: 90%;
+        max-width: 360px;
+        transform-style: preserve-3d;
+        box-shadow: 0 26px 60px rgba(8, 2, 6, .68)
+    }
+
+    .paper {
+        padding: 24px 22px;
+        background: linear-gradient(135deg, #fffcf3, #f3e5cc);
+        color: #3c1d2b;
+        text-align: left
+    }
+
+    #fold-top {
+        transform-origin: bottom center;
+        border-radius: 4px 4px 0 0
+    }
+
+    #fold-bot {
+        transform-origin: top center;
+        border-radius: 0 0 4px 4px
+    }
+
+    #crease {
+        height: 2px;
+        background: linear-gradient(90deg, transparent, rgba(120, 76, 48, .38), transparent);
+        margin: 0
+    }
+
+    #letter-date {
+        font: 500 10px M, sans-serif;
+        letter-spacing: .22em;
+        text-transform: uppercase;
+        color: #8e644b;
+        display: block;
+        margin-bottom: 10px
+    }
+
+    #letter-greeting {
+        font: italic 500 28px/1.1 C, serif;
+        color: #7a1f36;
+        display: block;
+        margin-bottom: 12px
+    }
+
+    #letter p {
+        font: 400 clamp(15px, 2.2dvh, 18px)/1.5 C, serif;
+        margin: 0 0 12px;
+        color: #3d202d
+    }
+
+    #letter-sign {
+        font: italic 500 26px/1.2 C, serif;
+        color: #7a1f36;
+        display: block;
+        margin-top: 14px;
+        text-align: right
+    }
+
+    #reply {
+        margin-top: 20px;
+        display: flex;
+        gap: 10px;
+        justify-content: center
+    }
+
+    #again {
+        padding: 10px 22px;
+        border-radius: 30px;
+        border: 1px solid rgba(235, 198, 140, .45);
+        background: rgba(28, 9, 18, .72);
+        font: 500 10px M, sans-serif;
+        letter-spacing: .2em;
+        text-transform: uppercase;
+        color: #fff2de
+    }
+
+    [hidden] {
+        display: none !important
+    }
+
+    @media(prefers-reduced-motion:reduce) {
+        * {
+            animation: none !important;
+            transition: none !important
+        }
+    }
+</style>
+<canvas id="ambient"></canvas>
+<main id="stage">
+    <video id="film" playsinline preload="auto" src="film.mp4"></video>
+    <section id="intro">
+        <div class="eyebrow">A quiet memory</div>
+        <h1>Then &amp; Now</h1>
+        <p class="prelude">Some moments pass silently. One moment stays.</p>
+        <button id="start">Tap to begin</button>
+    </section>
+    <div id="hud" hidden>
+        <button class="pill" id="sound">Sound on</button>
+        <button class="pill" id="pause">Pause</button>
+    </div>
+    <section id="ending" hidden>
+        <img id="end-img" src="end.jpg" alt="Swathine holding an envelope">
+        <button id="seal" aria-label="Open the envelope">
+            <span class="wax">B</span>
+            <span class="tap-chip">Tap the envelope</span>
+        </button>
+    </section>
+    <section id="note" hidden>
+        <article id="letter">
+            <div class="paper" id="fold-top">
+                <span id="letter-date"></span>
+                <span id="letter-greeting"></span>
+                <p id="letter-p1"></p>
+            </div>
+            <div id="crease"></div>
+            <div class="paper" id="fold-bot">
+                <p id="letter-p2"></p>
+                <span id="letter-sign"></span>
+            </div>
+        </article>
+        <div id="reply">
+            <button id="again">Replay</button>
+        </div>
+    </section>
+</main>
+<script src="../story.js"></script>
+<script type="module" src="cinematic.js"></script>
+
+</html>

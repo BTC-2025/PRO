@@ -183,6 +183,15 @@ export async function createScene3(engine, ui, _audio, goNext) {
   let px = 0;
   let py = 0;
   let time = 0;
+  let travelling = false;
+
+  // Preload Scene 4 cinematic assets quietly in the background
+  const preVideo = document.createElement("video");
+  preVideo.preload = "auto";
+  preVideo.muted = true;
+  preVideo.src = "cinematic/film.mp4";
+  const preImg = new Image();
+  preImg.src = "cinematic/end.jpg";
 
   const camZ = device.isPortrait ? 9.8 : 7.2;
   engine.camera.position.set(0, 0.25, camZ);
@@ -229,10 +238,25 @@ export async function createScene3(engine, ui, _audio, goNext) {
 
   updateFocus(0);
 
+  function startCameraTravel() {
+    if (travelling) return;
+    travelling = true;
+    engine.setBloom(0.95, 1.1);
+    gsap.to(engine.camera.position, {
+      x: 0,
+      y: 0.25,
+      z: -3.2,
+      duration: device.reducedMotion ? 0.15 : 1.35,
+      ease: "power3.in",
+      onComplete: goNext
+    });
+  }
+
   function onTap() {
+    if (travelling) return;
     if (focus === 0) updateFocus(-1);
     else if (focus === -1) updateFocus(1);
-    else goNext();
+    else startCameraTravel();
   }
 
   function onSwipe(dx) {
