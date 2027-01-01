@@ -13,8 +13,9 @@ export async function createScene4Cinematic(engine, ui, audio, goNext, { setRend
   layer.id = "cinematic-layer";
   layer.innerHTML = `
     <div class="cin-frame">
-      <video id="cin-film" playsinline webkit-playsinline preload="auto" src="cinematic/film.mp4"></video>
+      <video id="cin-film" muted playsinline webkit-playsinline preload="auto" src="cinematic/film.mp4"></video>
       <button id="cin-pause" class="cin-pill" type="button">Pause</button>
+      <button id="cin-play-fallback" class="cta" type="button" hidden style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:8">Tap to Play</button>
       <div id="cin-ending" hidden>
         <img id="cin-end-img" src="cinematic/end.jpg" alt="Swathine holding an envelope">
         <button id="cin-seal" type="button" aria-label="Tap to open the envelope">
@@ -43,6 +44,7 @@ export async function createScene4Cinematic(engine, ui, audio, goNext, { setRend
 
   const videoEl = layer.querySelector("#cin-film");
   const pauseBtn = layer.querySelector("#cin-pause");
+  const playFallbackBtn = layer.querySelector("#cin-play-fallback");
   const endingEl = layer.querySelector("#cin-ending");
   const endImg = layer.querySelector("#cin-end-img");
   const sealBtn = layer.querySelector("#cin-seal");
@@ -87,18 +89,32 @@ export async function createScene4Cinematic(engine, ui, audio, goNext, { setRend
   let phase = "playing"; // playing | ended | letter
 
   async function startVideo() {
+    videoEl.muted = true;
     try {
       await videoEl.play();
-    } catch {
-      videoEl.muted = true;
-      try {
-        await videoEl.play();
-      } catch {
-        videoEl.controls = true;
+      playFallbackBtn.hidden = true;
+      if (!audio.audio.paused) {
+        try {
+          videoEl.muted = false;
+        } catch {
+          videoEl.muted = true;
+        }
       }
+    } catch {
+      playFallbackBtn.hidden = false;
     }
     pauseBtn.textContent = videoEl.paused ? "Resume" : "Pause";
   }
+
+  playFallbackBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    playFallbackBtn.hidden = true;
+    videoEl.muted = audio.audio.paused;
+    videoEl.play().catch(() => {
+      videoEl.muted = true;
+      videoEl.play().catch(() => {});
+    });
+  });
 
   startVideo();
 
