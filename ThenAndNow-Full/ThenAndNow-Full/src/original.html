@@ -1,0 +1,109 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Balaji’s Story: the crossing</title>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#241a20;font:17px/1.5 Georgia,serif;color:#fff4dc}
+canvas{display:block}
+#say{position:fixed;transform:translate(-50%,-100%);max-width:min(300px,80vw);padding:12px 18px;border-radius:40px;background:#fff4dce0;color:#3a2428;opacity:0;transition:opacity .6s;pointer-events:none}
+#say:after{content:"";position:absolute;left:50%;bottom:-12px;width:9px;height:9px;border-radius:50%;background:inherit}
+button{position:fixed;font:inherit;color:inherit;background:#241a20cc;border:1px solid #d9b46a;border-radius:30px;padding:10px 22px}
+#go{left:50%;bottom:12%;transform:translateX(-50%)}#mute{right:12px;top:12px}
+</style>
+<div id="say"></div><button id="go">Tap to begin</button><button id="mute">Mute</button>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z), S=T.MathUtils.smoothstep, L=T.MathUtils.lerp;
+const R=new T.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,1.5));
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.toneMapping=T.ACESFilmicToneMapping;document.body.prepend(R.domElement);
+const scene=new T.Scene();scene.background=new T.Color(0xe9b88a);scene.fog=new T.Fog(0xe9b88a,18,70);
+const cam=new T.PerspectiveCamera(40,1,.05,120);
+const size=()=>{R.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()};onresize=size;size();
+scene.add(new T.HemisphereLight(0xbfd0ff,0x6a4a38,1.4));
+const sun=new T.DirectionalLight(0xffc27a,3);sun.position.set(8,9,-6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+Object.assign(sun.shadow.camera,{left:-12,right:12,top:12,bottom:-12});scene.add(sun);
+const mat=(c,r=.85)=>new T.MeshStandardMaterial({color:c,roughness:r});
+function mesh(g,m,x=0,y=0,z=0,p=scene){const o=new T.Mesh(g,typeof m=='number'?mat(m):m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;p.add(o);return o}
+const box=(w,h,d)=>new T.BoxGeometry(w,h,d), ball=r=>new T.SphereGeometry(r,24,16), cap=(r,l)=>new T.CapsuleGeometry(r,l,6,12);
+// street
+mesh(box(80,.1,8),0x3b3638,0,-.05,0);
+for(let x=-30;x<30;x+=3)mesh(box(1.5,.01,.12),0xe8dcc0,x,.006,0);
+for(const s of[-1,1]){mesh(box(80,.2,5),0x9b7d68,0,0,s*6.5);
+ for(let i=-6;i<7;i++){const h=2.5+(i*i*7%5)*.5,x=i*4.6,z=s*10.5,c=[0xc98f6b,0xd8c3a0,0x8fa89a,0xb9766e][(i+8)%4];
+  mesh(box(4,h,3),c,x,h/2,z);mesh(box(4.3,.18,3.3),0xefe0c4,x,h,z);
+  for(const dx of[-1,1])for(let y=1;y<h-.5;y+=1.3){mesh(box(.8,.8,.08),0x35404a,x+dx,y,z-s*1.52);mesh(box(1,.08,.25),0xefe0c4,x+dx,y+.48,z-s*1.6)}}}
+const leaf=new T.InstancedMesh(new T.IcosahedronGeometry(.22,0),mat(0x4f6b35),900),d=new T.Object3D();
+for(let t=0;t<6;t++){const x=-20+t*8,z=t%2?7:-7;mesh(new T.CylinderGeometry(.1,.18,3,10),0x5a4030,x,1.5,z);
+ for(let i=0;i<150;i++){d.position.randomDirection().multiplyScalar(Math.cbrt(Math.random())*1.5).add(V(x,3.6,z));d.rotation.set(i,i*2,0);d.updateMatrix();leaf.setMatrixAt(t*150+i,d.matrix)}}
+leaf.castShadow=true;scene.add(leaf);
+const cars=[-2.6,-1.3,1.3,2.6].map((z,i)=>{const g=new T.Group(),c=[0xd8a21c,0x7d2430,0x2d5560,0xdad3c6][i];
+ mesh(cap(.42,1.4),mat(c,.35),0,.55,0,g).rotation.z=Math.PI/2;mesh(cap(.4,.55),mat(0x2a333d,.15),-.1,1,0,g).rotation.z=Math.PI/2;
+ for(const x of[-.7,.7])for(const w of[-.42,.42])mesh(new T.TorusGeometry(.2,.1,10,18),0x171516,x,.3,w,g);
+ g.position.set(i*9-16,0,z);g.userData.v=z<0?5:-5;scene.add(g);return g});
+// characters (stand-ins until GLBs are supplied)
+function limb(r,m,p){const o=mesh(new T.CylinderGeometry(r*.8,r,1,12),m,0,0,0,p);mesh(ball(r),m,0,-.5,0,o).scale.y=.15;return o}
+function place(o,a,b){const v=b.clone().sub(a);o.position.copy(a).addScaledVector(v,.5);o.scale.y=v.length();o.quaternion.setFromUnitVectors(V(0,1,0),v.normalize())}
+function person(h,skin,top,bottom,her){const g=new T.Group();scene.add(g);const k=h/1.78,sk=mat(skin,.7),tm=mat(top),bm=mat(bottom);
+ const prof=(her?[[.23,.62],[.16,1],[.13,1.12],[.16,1.27],[.14,1.38],[.05,1.46]]:[[.15,.9],[.14,1.05],[.18,1.3],[.19,1.4],[.06,1.5]]).map(p=>new T.Vector2(p[0],p[1]*k));
+ mesh(new T.LatheGeometry(prof,28),tm,0,0,0,g).scale.z=.65;
+ mesh(cap(.05,.08),sk,0,1.52*k,0,g);
+ const head=new T.Group();head.position.y=1.65*k;g.add(head);
+ mesh(ball(.115),sk,0,0,0,head).scale.set(.92,1.12,.95);
+ mesh(new T.SphereGeometry(.125,24,16,0,7,0,1.4),0x120d0d,0,.025,.012,head).rotation.x=.35;
+ for(const x of[-.038,.038]){mesh(ball(.012),0x1a1010,x,.01,-.105,head);if(her)mesh(new T.TorusGeometry(.028,.003,8,24),0x2a1c18,x,.01,-.12,head)}
+ mesh(cap(.01,.025),sk,0,-.02,-.11,head);
+ if(her){mesh(cap(.09,.34),0x120d0d,0,-.17,.08,head).scale.z=.55}else mesh(new T.SphereGeometry(.105,24,12,0,7,2.05,1.1),0x21140f,0,-.012,-.008,head);
+ const legs=[-1,1].map(s=>({s,a:limb(.075,bm,g),f:mesh(box(.1,.07,.23),0x2a1d18,0,0,0,g)}));
+ const arms=[-1,1].map(s=>({s,u:limb(.052,tm,g),f:limb(.038,sk,g),h:mesh(ball(.04),sk,0,0,0,g)}));
+ for(const a of arms){a.h.scale.set(.65,1.15,.9);a.fingers=[0,1,2,3].map(i=>mesh(cap(.008,.045),sk,0,-.04,(i-1.5)*.018,a.h))}
+ return{g,head,arms,legs,k}}
+const ravi=person(1.78,0x9a6244,0x2f4a63,0x262a33),sw=person(1.62,0xb87a58,0xc9657a,0x7c3247,true);
+mesh(new T.TorusGeometry(.04,.007,8,24),mat(0xe4b54a,.25),0,.05,0,sw.arms[0].h).rotation.x=Math.PI/2;
+// optional replacements: a loaded GLB hides the stand-in (needs its own hand clips)
+[['ravi',ravi],['swathine',sw]].forEach(([n,p])=>new GLTFLoader().load(`models/${n}.glb`,m=>{p.g.children.forEach(c=>c.visible=false);p.g.add(m.scene)},undefined,()=>{}));
+function pose(p,walk,reach,target){const k=p.k;
+ for(const l of p.legs){const w=Math.sin(walk*5+(l.s>0?0:Math.PI)),on=walk>0&&walk<12.9,foot=V(l.s*.09,.04+(on?Math.max(0,w)*.06:0),on?Math.cos(walk*5+(l.s>0?0:Math.PI))*.22:0);
+  place(l.a,V(l.s*.08,.94*k,0),foot);l.f.position.copy(foot)}
+ for(const a of p.arms){const s=V(a.s*.19*k,1.39*k,0);let h=V(a.s*.25*k,.79*k,0);
+  const holding=a.s==(p==ravi?1:-1);if(holding)h.lerp(target,reach);
+  const l1=.33*k,l2=.31*k,v=h.clone().sub(s),dist=Math.min(v.length(),l1+l2-.002);v.normalize();h=s.clone().addScaledVector(v,dist);
+  const x=(l1*l1-l2*l2+dist*dist)/(2*dist),pole=V(a.s*.4,0,1);pole.addScaledVector(v,-pole.dot(v)).normalize();
+  const e=s.clone().addScaledVector(v,x).addScaledVector(pole,Math.sqrt(Math.max(0,l1*l1-x*x)));
+  place(a.u,s,e);place(a.f,e,h);a.h.position.copy(h);
+  a.fingers.forEach(f=>{f.position.x=holding?-a.s*.022*reach:0;f.rotation.z=holding?-a.s*.9*reach:0})}}
+// direction: [start, lens mm, camera from, camera to, look from, look to], relative to the couple
+const shots=[
+[0,35,[2.6,1.6,3.6],[1.9,1.5,3],[0,1.1,0],[0,1.1,0]],
+[4,85,[1,1.15,3.4],[.8,1.05,3],[.15,.95,0],[.05,.88,0]],
+[7,100,[.3,1,1.7],[.2,.95,1.45],[0,.85,0],[0,.85,0]],
+[10,100,[-.25,.93,1.45],[-.35,.93,1.4],[0,.85,0],[0,.85,0]],
+[13,85,[.5,1.6,-3],[.35,1.6,-2.6],[-.34,1.6,0],[-.34,1.63,0]],
+[17,35,[4,1,-.3],[3.4,1.5,-.6],[0,.9,0],[0,1.45,0]]];
+const lines=[[18,'Traffic naduvula nee en kaiya pidicha…'],[21.5,'Andha oru second…'],[24.5,'En ulagame ninnuduchu.']];
+const say=document.getElementById('say'),go=document.getElementById('go'),music=new Audio('../cinematic-test/music.mp3');music.loop=true;
+let t=+new URLSearchParams(location.search).get('t')||0,on=false,last=0,muted=false;
+go.onclick=()=>{if(t>=28)t=0;on=true;go.hidden=true;music.play().catch(()=>{})};
+document.getElementById('mute').onclick=e=>{muted=!muted;e.target.textContent=muted?'Unmute':'Mute'};
+R.domElement.onclick=()=>{const n=[...shots.map(s=>s[0]),...lines.map(l=>l[0]),28].sort((a,b)=>a-b).find(x=>x>t+.1);if(on&&n)t=n};
+R.setAnimationLoop(ms=>{const dt=Math.min((ms-last)/1000,.05);last=ms;if(on)t+=dt;if(t>=28){t=28;on=false;go.hidden=false;go.textContent='Replay'}
+ const walk=S(t,8.5,10)*Math.max(0,t-9)*.72, z=3.9-Math.min(walk,12.9)*.6, slow=1-.96*S(t,9.5,11)*(1-S(t,14,17));
+ for(const c of cars){const dir=Math.sign(c.userData.v);let x=c.position.x+c.userData.v*dt*slow;
+  if(t>8&&t<27&&c.position.x*dir<=-3&&x*dir>-3)x=-3*dir; // traffic waits for them
+  if(Math.abs(x)>28)x=-28*dir;c.position.x=x}
+ const reach=S(t,4.5,8);
+ ravi.g.position.set(-.34,0,z);sw.g.position.set(.34,0,z);
+ pose(ravi,walk,reach,V(.34,.85,0));pose(sw,walk,reach,V(-.34,.85,0));
+ const glance=S(t,14,14.8)*(1-S(t,15.6,16.4)),her=S(t,15.6,16.6);
+ ravi.head.rotation.set(-.4*glance,-.9*(1-S(t,8,10))-.55*her,0);
+ sw.head.rotation.y=.2*Math.sin(t*.4)*(1-S(t,8,10));
+ for(const p of[ravi,sw])p.g.scale.y=1+Math.sin(ms/700+p.k*9)*.003;
+ let i=shots.findLastIndex(s=>t>=s[0]);const s=shots[i],u=S(t,s[0],shots[i+1]?.[0]??28),wide=Math.max(1,.85/cam.aspect);
+ const look=V(...s[4]).lerp(V(...s[5]),u),from=V(...s[2]).lerp(V(...s[3]),u);
+ from.sub(look).multiplyScalar(i==2||i==3?Math.sqrt(wide):wide).add(look);
+ look.z+=z;from.z+=z;cam.position.copy(from);cam.lookAt(look);cam.fov=2*Math.atan(12/s[1])*180/Math.PI;cam.updateProjectionMatrix();
+ music.volume=muted?0:.6*(1-S(t,9,10.5)*(1-S(t,13,16)));
+ const line=lines.findLast(l=>t>=l[0]);say.style.opacity=line?1:0;
+ if(line){say.textContent=line[1];const p=ravi.head.getWorldPosition(V()).add(V(0,.25,0)).project(cam);
+  say.style.left=T.MathUtils.clamp((p.x+1)/2*innerWidth,160,Math.max(160,innerWidth-160))+'px';say.style.top=Math.max(110,(1-p.y)/2*innerHeight-12)+'px'}
+ R.render(scene,cam)});
+</script>

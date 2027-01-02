@@ -1,0 +1,29 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Andha oru second · Balaji’s Story</title>
+<style>
+@font-face{font-family:story;src:url(../cinematic-test/cormorant-garamond-latin-500-normal.woff2)}
+@font-face{font-family:hand;src:url(../cinematic-test/manrope-latin-500-normal.woff2)}
+*{box-sizing:border-box}body{margin:0;background:#291913;color:#fff3de;font:14px hand,sans-serif;overflow:hidden;touch-action:manipulation}
+main,.sky,canvas,#insert,.grade,.dusk{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+.sky{background:url(../cinematic-test/road.webp) 60% 50% /cover;transform:scale(1.08)}
+#insert{object-fit:cover;opacity:0;transition:opacity .48s}
+.grade{background:radial-gradient(ellipse at 47% 45%,transparent 35%,#200c073b 78%,#170c098c),linear-gradient(#120b0759,transparent 22%,transparent 60%,#100705cb);mix-blend-mode:multiply}
+.dusk{background:linear-gradient(transparent 40%,#220c05ad);transition:opacity .8s}
+header,footer{position:fixed;left:5%;right:5%;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header{top:max(5%,env(safe-area-inset-top));font:11px hand;letter-spacing:.19em;text-transform:uppercase;text-shadow:0 1px 6px #180701}
+button{background:#25141055;backdrop-filter:blur(12px);border:1px solid #fff6df75;border-radius:40px;padding:12px 19px;color:inherit;font:13px hand;cursor:pointer}
+button:hover{background:#4b271e99}footer{bottom:max(5%,env(safe-area-inset-bottom))}
+#title{position:fixed;bottom:9%;width:100%;text-align:center;transition:opacity .55s;pointer-events:none}
+h1{font:clamp(38px,6.8vw,96px)/1 story,Georgia;margin:14px 0 24px;letter-spacing:-.045em;text-shadow:0 3px 15px #220d09}
+#start{background:#ffedcd;color:#422014;padding:15px 29px;pointer-events:auto}
+small{font:11px hand;letter-spacing:.22em;text-transform:uppercase}
+#quote{position:fixed;left:50%;transform:translateX(-50%);max-width:88%;width:max-content;bottom:16%;background:#fff2da;color:#3d1b11;border-radius:25px;padding:13px 22px;opacity:0;font:clamp(16px,1.6vw,22px) hand;box-shadow:0 5px 28px #30120333;transition:opacity .35s;text-align:center}
+#quote:before{content:'RAVI';display:block;font:10px hand;letter-spacing:.2em;color:#93502b;margin-bottom:4px}
+#quote:after{content:'';position:absolute;top:-13px;right:28%;width:10px;height:10px;background:#fff2da;border-radius:50%;box-shadow:7px -12px 0 -2px #fff2da}
+progress{width:100%;height:3px;appearance:none;accent-color:#ffd79d}progress::-webkit-progress-bar{background:#ffffff52}progress::-webkit-progress-value{background:#ffe2ab}
+[hidden]{display:none}#note{position:fixed;top:21%;width:100%;text-align:center;background:#291913}
+</style>
+<main><div class=sky></div></main><img id=insert src="../cinematic-test/hero_hand_hold.webp" alt=""><div class=grade></div><div class=dusk></div>
+<header><span>14 &nbsp; / &nbsp; Thiruninravur</span><button id=mute>Sound off</button></header>
+<div id=title><small>20 December 2026</small><h1>Andha oru second.</h1><button id=start>Tap to begin &nbsp; →</button></div>
+<div id=quote aria-live=polite></div><footer hidden><button id=back aria-label="Previous shot">←</button><progress max=28 value=0></progress><button id=pause>Pause</button><button id=next aria-label="Next shot">→</button></footer>
+<div id=note hidden></div><script src="scene.js" defer></script></html>
