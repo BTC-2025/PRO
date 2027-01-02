@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en"><head><base href="../cinematic-test/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Balaji’s Story · Then & Now</title>
+<style>
+@font-face{font-family:C;src:url(cormorant-garamond-latin-500-normal.woff2)}
+@font-face{font-family:C;src:url(cormorant-garamond-latin-500-italic.woff2);font-style:italic}
+@font-face{font-family:M;src:url(manrope-latin-500-normal.woff2)}
+*{box-sizing:border-box}body{background:#101927;color:#fff7de;margin:0;overflow:hidden;font:15px M,sans-serif;user-select:none;-webkit-tap-highlight-color:transparent}
+main,section,.bg,.shade,#mist,#stars{position:absolute;inset:0;overflow:hidden}main{cursor:pointer;touch-action:manipulation}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}button:focus-visible{outline:2px solid gold}
+header,footer{position:absolute;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between;z-index:6}
+header{top:max(4%,env(safe-area-inset-top));pointer-events:none}header button{pointer-events:auto}
+footer{bottom:max(5%,env(safe-area-inset-bottom));pointer-events:none}footer button{pointer-events:auto}
+small,button,.tag{font:11px M,sans-serif;text-transform:uppercase;letter-spacing:.25em}
+.brand{font:italic 24px C,serif;letter-spacing:.01em;text-shadow:0 1px 9px #0008}
+.round{width:47px;height:47px;border-radius:50%;border:1px solid #ffedbe85;display:grid;place-items:center;background:#15152036;transition:.3s}
+.round:hover{background:#f3cc7c44;border-color:#fff}
+#sound{display:flex;align-items:center;justify-content:center;gap:3px;height:41px;width:41px}
+#sound i{width:1.5px;height:8px;background:#ffedbe}#sound i:nth-child(2){height:18px}#sound i:nth-child(3){height:13px}
+#sound.on i{animation:beat .7s infinite alternate}#sound.on i:nth-child(even){animation-delay:-.5s}
+@keyframes beat{to{transform:scaleY(.35)}}
+.bg{background:center/cover no-repeat;transform:scale(1.04)}
+.home .bg{background-image:linear-gradient(#0b203caa,#45282240 56%,#2d160c66),url(sky.webp);background-position:50% 48%;animation:drift 20s ease-in-out infinite alternate}
+@keyframes drift{to{transform:scale(1.19) translateY(-4%)}}
+.shade{background:linear-gradient(#100f1e88,transparent 22%),linear-gradient(90deg,#120a11dc,transparent 69%),linear-gradient(0deg,#0e0812aa,transparent 32%)}
+.home .shade{background:radial-gradient(ellipse at 50% 46%,#30160842,transparent 65%),linear-gradient(transparent 60%,#110e18a8)}
+.center{position:absolute;top:46%;width:100%;text-align:center;transform:translateY(-50%);text-shadow:0 4px 24px #34170c66;animation:show 1.4s both}
+@keyframes show{from{opacity:0;filter:blur(8px);margin-top:15px}}
+h1,h2{font:500 clamp(66px,10vw,170px)/.96 C,serif;margin:0;letter-spacing:-.045em}
+h1 em,h2 em{color:#ffdfa0}
+.orn{display:flex;align-items:center;justify-content:center;gap:16px;font-size:23px;color:#ffe4a5;margin:24px 0}
+.orn:before,.orn:after{content:"";width:min(16vw,150px);height:1px;background:linear-gradient(90deg,transparent,#ffe5ad)}
+.orn:after{transform:rotate(180deg)}
+#begin{position:absolute;bottom:11%;left:50%;transform:translateX(-50%);z-index:4;white-space:nowrap;display:grid;justify-items:center;gap:20px}
+#begin .round{width:60px;height:60px;box-shadow:0 0 0 8px #ffecb519;animation:pulse 2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px #ffecb500}}
+#stars,#mist{pointer-events:none;z-index:2}#stars b{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffe3a1;box-shadow:0 0 9px 2px #ffc15a99;animation:fall 10s linear infinite}
+@keyframes fall{0%{transform:translate(0,5vh);opacity:0}30%{opacity:.9}100%{transform:translate(6vw,-25vh);opacity:0}}
+#mist{background:radial-gradient(ellipse,#fff5dc,#f9dab5);opacity:0;z-index:5}
+#gate{background:url(gate.webp) center 60%/cover;transform-origin:50% 61%;display:none;z-index:3}
+.actor{position:absolute;height:85%;bottom:4%;left:71%;transform:translateX(-50%);filter:drop-shadow(0 9px 5px #29180355) sepia(.09)}
+.actor:after{content:"";position:absolute;bottom:1%;left:22%;width:56%;height:4%;background:#231408a8;border-radius:50%;filter:blur(7px);z-index:-1}
+.actor img{height:100%;display:block}
+.copy{position:absolute;left:7%;top:51%;transform:translateY(-50%);width:45%;text-shadow:0 3px 17px #140607a8;animation:show 1s both}
+.tag{color:#ffe0a7;display:flex;align-items:center;gap:13px;margin-bottom:24px}
+.tag:before{content:"";width:36px;height:1px;background:currentColor}
+h2{font-size:min(7.4vw,12vh)}p{font:clamp(16px,1.5vw,24px)/1.6 M,sans-serif;max-width:38ch;margin:24px 0 0;text-wrap:pretty}
+footer>div{display:flex;align-items:center;gap:17px}#next{display:flex;align-items:center;gap:14px}
+[hidden]{display:none!important}#progress{position:absolute;bottom:0;height:2px;background:#ffdb90;z-index:8;transition:width .8s}
+.final .copy{left:5%;width:90%;text-align:center;top:47%}.final .tag{justify-content:center}.final .tag:before{display:none}.final p{margin:22px auto}.final .shade{background:#0c0c2090}
+.pair .actor{height:73%}
+@media(max-aspect-ratio:4/5){
+h1{font-size:21vw}h1 em{display:block}.brand{font-size:21px}.actor,.pair .actor{height:58%;left:50%;bottom:33%}
+.copy{top:auto;bottom:13%;width:88%;left:6%;transform:none}.shade{background:linear-gradient(#100d1980,transparent 20%,transparent 41%,#100b1680 55%,#0b0912ef 78%)}
+h2{font-size:min(12vw,6.6vh)}p{font-size:clamp(14px,1.88vh,18px);line-height:1.5;margin-top:12px}.tag{font-size:10px;margin-bottom:12px;letter-spacing:.16em}
+.final .copy{transform:translateY(-50%);bottom:auto}.pair .actor{--middle:50%;height:52%;bottom:36%}
+footer{bottom:4%}small,button{font-size:10px}.round{width:42px;height:42px}
+}
+@media(max-height:480px){header{top:3%}footer{bottom:3%}.round,#begin .round{width:36px;height:36px}#begin{bottom:6%;gap:8px}h1{font-size:19vh}.orn{margin:6px}.copy{top:48%}p{font-size:14px;margin-top:9px}.tag{margin-bottom:9px}.actor{height:74%;bottom:12%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-aspect-ratio:4/5){.pair .actor:first-of-type{left:34%!important}.pair .actor:nth-child(2){left:33%!important}.pair .actor:nth-child(3){left:67%!important}}</style><link rel="stylesheet" href="../film/film.css"></head>
+<body><main id="stage" aria-label="Balaji’s Story">
+<section id="scene" class="home" aria-live="polite"><div class="bg"></div><div class="shade"></div><div class="center"><div class="orn">✦</div><h1>Balaji’s <em>Story</em></h1><div class="orn">✧</div></div></section>
+<section id="gate"></section><div id="stars"></div><div id="mist"></div>
+<button id="begin"><span class="round"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v17m-7-7 7 7 7-7"/></svg></span>Tap to begin</button>
+</main>
+<header><div class="brand">Then &amp; Now</div><button id="sound" class="round" aria-label="Toggle music" aria-pressed="false"><i></i><i></i><i></i><i></i></button></header>
+<footer hidden><div><button id="back" aria-label="Previous" class="round">←</button><small id="count"></small></div><button id="next"><span>Continue</span><span class="round">→</span></button></footer><div id="progress"></div>
+<audio loop src="music.mp3" preload="none"></audio>
+<script src="../film/story.js"></script></body></html>
